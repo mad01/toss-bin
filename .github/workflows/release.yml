@@ -133,7 +133,7 @@ jobs:
       # Verify with:
       #   cosign verify-blob \
       #     --bundle checksums.txt.bundle \
-      #     --certificate-identity-regexp '^https://github\.com/mad01/toss-bin/\.github/workflows/release\.yml@' \
+      #     --certificate-identity 'https://github.com/mad01/toss-bin/.github/workflows/release.yml@refs/heads/main' \
       #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       #     checksums.txt
       #   shasum -a 256 -c checksums.txt

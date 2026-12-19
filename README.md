@@ -39,14 +39,14 @@ Each release carries a darwin/arm64 tarball, `toss-bin_vX.Y.Z_darwin_arm64.tar.g
 ```sh
 cosign verify-blob \
   --bundle checksums.txt.bundle \
-  --certificate-identity-regexp '^https://github\.com/mad01/toss-bin/\.github/workflows/release\.yml@' \
+  --certificate-identity 'https://github.com/mad01/toss-bin/.github/workflows/release.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   checksums.txt
 
 shasum -a 256 -c checksums.txt
 ```
 
-The first command proves this repo's release workflow produced `checksums.txt`; the second proves your tarball matches it.
+The first command proves this repo's release workflow, run from main, produced `checksums.txt`; the second proves your tarball matches it. [docs/releasing.md](docs/releasing.md) has the release process.
 
 ## Usage
 
