@@ -16,9 +16,37 @@ make install
 
 Builds a release binary (`swift build --configuration=release`) and installs it to `~/.local/bin/toss-bin`. Make sure `~/.local/bin` is in your `PATH`.
 
-Fleet machines get it through ralph: the `recipes/toss-bin` recipe builds from the thismoon sources cache, installs the binary, and defines the `rm` shell function.
-
 Requires macOS 10.15 or later and a Swift toolchain on `$PATH`.
+
+### With ralph
+
+Machines managed by [ralph](https://github.com/mad01/ralph) get toss-bin from this repo as a recipe source:
+
+```toml
+[[recipe_sources]]
+name = "toss-bin"
+url = "git@github.com:mad01/toss-bin.git"
+ref = "main"
+update = true
+```
+
+The `toss-bin/toss-bin` recipe (`recipes/toss-bin/recipe.toml`) builds from the source cache at `~/.config/ralph/sources/toss-bin`, installs the binary, and defines the `rm` shell function. Every `ralph up` pulls main and rebuilds, so merging to main is the deploy.
+
+### From a release
+
+Each release carries a darwin/arm64 tarball, `toss-bin_vX.Y.Z_darwin_arm64.tar.gz`, with `checksums.txt` and a cosign keyless signature over it, `checksums.txt.bundle`. Verify before you install:
+
+```sh
+cosign verify-blob \
+  --bundle checksums.txt.bundle \
+  --certificate-identity-regexp '^https://github\.com/mad01/toss-bin/\.github/workflows/release\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+
+shasum -a 256 -c checksums.txt
+```
+
+The first command proves this repo's release workflow produced `checksums.txt`; the second proves your tarball matches it.
 
 ## Usage
 
@@ -145,6 +173,7 @@ Key files:
 | `Package.swift` | swift-tools-version 5.9, macOS 10.15+. |
 | `test` | Shell test suite that runs `--validate` against known-blocked and known-allowed paths. |
 | `scripts/temp-only-race.sh` | Races a `--temp-only` run against a parent directory swapped for a symlink; `test` runs it, and a run where no swap lands mid-run is a skip, not a failure. |
+| `recipes/toss-bin/recipe.toml` | The ralph recipe: build and install, plus the `rm` shell function. |
 
 **Run the tests before touching the deny-list.** The shell suite builds a fresh binary and exercises every blocked and allowed path:
 
@@ -172,5 +201,10 @@ toss-bin --dry-run --safe-mode /tmp/testfile.txt
 
 - [architecture](architecture.md): internal structure and data flow
 - [operating](operating.md): runtime behavior, failure modes, first moves
-- [why](why.md): why this component exists
+- [why](why.md): why this tool exists
 - [config](config.md): configuration reference
+- [security](SECURITY.md): how to report a vulnerability
+
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE).

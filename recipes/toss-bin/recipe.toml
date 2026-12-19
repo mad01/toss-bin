@@ -1,0 +1,46 @@
+# toss-bin: build and install of the safe-rm binary plus the rm shell
+# function. Nothing machine-private exists for this tool: no service, no MCP
+# registration, and the optional config file ships from the consuming repo.
+[recipe]
+name = "toss-bin"
+description = "toss-bin: safe rm replacement, trashes to dated ~/.Trash folders (binary build/install + rm shell function)"
+
+# Consumed as a remote recipe: machines point at this repo with a
+# [[recipe_sources]] stanza (name = "toss-bin"), and ralph caches the checkout
+# under ~/.config/ralph/sources/toss-bin. Remote recipes cannot use a relative
+# working_dir on packages/builds, so the path below names that cache directly;
+# the Makefile sits at the repo root.
+#
+# Do not rename the item key packages.toss_bin: ralph state is keyed on it,
+# and item keys are global, not namespaced per recipe.
+# Install path stays ~/.local/bin: the rm wrapper has always resolved
+# toss-bin from there.
+[packages.toss_bin]
+source = "local"
+working_dir = "~/.config/ralph/sources/toss-bin"
+build = ["make build"]
+install = ["make install"]
+install_paths = ["~/.local/bin/toss-bin"]
+
+# The wrapper name is a recipe variable so a machine can ship it under a
+# different name without disabling the recipe:
+#   [recipes_config.overrides."toss-bin/toss-bin"]
+#   vars = { rm_alias = "del" }
+# Requires ralph >= cd7a913 (recipe variables); older ralph fails validation
+# on the placeholder name.
+[recipe.vars]
+rm_alias = "rm"
+
+# The wrapper routes through toss-bin --safe-mode when the binary is present,
+# so shell deletes become recoverable trash moves with the system-path
+# deny-list active; plain rm is the fallback on machines without the binary.
+# Shell item keys are global across sources, so the function must exist in
+# exactly one recipe. Do not rename its item key either.
+[shell.functions."{{vars.rm_alias}}"]
+body = '''
+if command -v toss-bin >/dev/null 2>&1; then
+  toss-bin --safe-mode "$@"
+else
+  command rm "$@"
+fi
+'''

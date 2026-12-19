@@ -1,0 +1,20 @@
+# toss-bin
+
+> A safe `rm` replacement for macOS. It moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deleting them. Its safe mode refuses system paths, the home directory and its standard folders, and its `--temp-only` mode lets a coding agent clean up scratch files without a permission prompt.
+
+toss-bin is one Swift binary under the BSD-3-Clause license. Release builds target macOS on Apple Silicon. It installs with `make install`, from a signed release tarball, or through its [ralph](https://github.com/mad01/ralph) recipe, which also defines the `rm` shell function. The binary prints its agent-facing docs with `toss-bin docs`.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/mad01/toss-bin/main/README.md): what it does, the flags, how to install it and how to verify a release download
+- [Operating](https://raw.githubusercontent.com/mad01/toss-bin/main/operating.md): the agent-facing guide `toss-bin docs` prints: how it runs, where its config and trash live, its failure messages, version skew and the first moves when it breaks
+- [Configuration](https://raw.githubusercontent.com/mad01/toss-bin/main/config.md): the optional config file, the protected paths it adds and the `TOSS_BIN_CONFIG` override
+- [Architecture](https://raw.githubusercontent.com/mad01/toss-bin/main/architecture.md): how one delete runs, from flag parsing to the move into the trash
+- [Why](https://raw.githubusercontent.com/mad01/toss-bin/main/why.md): the problem with `rm` and the choices behind this tool
+- [Security](https://raw.githubusercontent.com/mad01/toss-bin/main/SECURITY.md): how to report a vulnerability
+- [Changelog](https://raw.githubusercontent.com/mad01/toss-bin/main/CHANGELOG.md): what changed in each release
+
+## Working on it
+
+- [CLAUDE.md](https://raw.githubusercontent.com/mad01/toss-bin/main/CLAUDE.md): layout, build and test commands, CI and release rules for a change to this repo
+- [Recipe](https://raw.githubusercontent.com/mad01/toss-bin/main/recipes/toss-bin/CLAUDE.md): the ralph recipe that builds and installs the binary and defines the `rm` function, its item keys and the `rm_alias` override

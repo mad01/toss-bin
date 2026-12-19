@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "go",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "bootstrap-sha": "f7f38e483bc4e94f9139a9c1d46dfa43d16f9a6c",
+  "packages": {
+    ".": { "extra-files": ["Sources/toss-bin/main.swift"] }
+  }
+}

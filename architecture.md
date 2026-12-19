@@ -5,8 +5,7 @@
 toss-bin is a tool: one Swift binary installed to `~/.local/bin/toss-bin`,
 invoked per delete and exiting immediately; nothing stays running and
 nothing persists between runs. Its entire boundary is moving the paths it is given into
-`~/.Trash/my-trash/`, plus a validate-only mode that touches nothing. It is
-the monorepo's only Swift component and sits outside the Go module; CI
+`~/.Trash/my-trash/`, plus a validate-only mode that touches nothing. CI
 builds and tests it through its Makefile on a macOS runner.
 
 ## Structure
@@ -93,7 +92,7 @@ and no state directory.
 A single CLI command: `toss-bin [flags] <path> [...]` with `--safe-mode`,
 `--temp-only`, `--dry-run`, `--validate`, `-r`/`-R`/`--recursive`, `-d`, `-f`, and
 help/version. The consuming shell interface is the `rm` function shipped by
-`recipes/toss-bin`: it routes to `toss-bin --safe-mode "$@"` when the
+the ralph recipe in `recipes/toss-bin`: it routes to `toss-bin --safe-mode "$@"` when the
 binary is on `PATH` and falls back to real `rm` otherwise. The version
 string is the `VERSION` constant in `main.swift`, managed by
 release-please's generic updater (`// x-release-please-version`); there is
