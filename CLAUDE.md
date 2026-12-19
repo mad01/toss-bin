@@ -5,7 +5,7 @@ Swift CLI that moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deletin
 ## Module layout
 
 ```
-tools/toss-bin/
+.
   Sources/
     toss-bin/
       main.swift        Argument parsing, toss(), validatePaths(), main dispatch
@@ -26,9 +26,17 @@ tools/toss-bin/
   Package.swift         swift-tools-version 5.9, macOS 10.15+
   Makefile              build / test / test-integration / install / gen-operating-doc
   test                  Shell suite: builds a fresh binary, exercises --validate paths
+  recipes/toss-bin/     ralph recipe: build/install plus the rm shell function
+  .github/workflows/    ci.yml (make test, generated-file check, make build, llms.txt check, ci-ok) and release.yml
 ```
 
-The monorepo's only Swift component. It sits outside the Go module entirely: no Go files, excluded from the Go CI matrix, built and tested on a macOS runner via its Makefile (see `.github/workflows/ci.yml`).
+CI builds and tests on a macOS runner through the Makefile (`.github/workflows/ci.yml`). The one required check on pull requests to main is `ci-ok`; wait on its conclusion, not the full check list. CI runs `make test` only: the shell suite (`make test-integration`) stays a local gate.
+
+## Releases
+
+release-please runs on every merge to main (`.github/workflows/release.yml`) with a single root package (`release-please-config.json`, `.release-please-manifest.json`). Conventional commits drive the bump; merging the release PR cuts a plain `vX.Y.Z` tag and GitHub Release. release.yml turns on auto-merge for the release PR, so it lands once `ci-ok` passes. The artifacts job then builds `toss-bin_vX.Y.Z_darwin_arm64.tar.gz` on a macOS arm64 runner, writes `checksums.txt`, signs it keyless with cosign (`checksums.txt.bundle`) and uploads all three. Never hand-edit `.release-please-manifest.json` or `CHANGELOG.md`. `bootstrap-sha` in the config names the 1.5.1 release commit: until this repo has a release of its own, it stops release-please from reading older commits. Every action in the workflows is pinned by full commit SHA; the repo allows only GitHub-owned actions, verified creators, `googleapis/release-please-action` and `sigstore/cosign-installer`.
+
+Merging to main is the deploy: machines that consume the recipe pull main and rebuild on every `ralph up`, release tag or not. A change that breaks a working setup (a renamed or removed flag or config key) is a `feat!:` commit, and the PR body lists the steps a machine needs.
 
 ## How it works
 
@@ -76,7 +84,7 @@ make test-integration   # ./test — shell suite over --validate paths
 make install            # install to ~/.local/bin/toss-bin + codesign resign
 ```
 
-Installs to `~/.local/bin/` (not `~/code/bin/` like the Go tools): that is the path the shell `rm` wrapper has always resolved `toss-bin` from.
+Installs to `~/.local/bin/`: that is the path the shell `rm` wrapper has always resolved `toss-bin` from.
 
 ## Commands
 
@@ -107,12 +115,12 @@ Single command: `toss-bin [flags] <path> [...]`
 - **Run both test suites before touching the deny-list.** `make test` covers `PathSafety` at unit level; `make test-integration` builds a fresh binary and exercises every blocked and allowed path end to end.
 - **Don't hand-bump `VERSION` in `main.swift`.** The `// x-release-please-version` annotation lets release-please's generic updater manage it (`extra-files` in `release-please-config.json`); there is no ldflags injection for Swift.
 - **Silently-ignored unknown flags are deliberate.** They keep the `rm` wrapper transparent. Don't "fix" argument parsing to reject them.
-- **Config extends, never weakens.** There is deliberately no way to unblock a built-in deny-list entry from config; loosening the default net is a code change in `Safety.swift`, not a config edit. The config file itself is machine wiring and ships from the consuming repo (docs/adr/0006) when a machine wants one.
+- **Config extends, never weakens.** There is deliberately no way to unblock a built-in deny-list entry from config; loosening the default net is a code change in `Safety.swift`, not a config edit. The config file itself is machine wiring and ships from the consuming repo when a machine wants one.
 - **The temp-only roots stay in code, never config.** An allow rule for `toss-bin --temp-only` is safe only because the binary refuses everything else, and config is a file an agent could edit. Don't add a config key or env var that widens them.
 - **Temp-only containment is physical, not lexical.** Don't swap realpath(3) for `standardizingPath` or `URL.resolvingSymlinksInPath()`: a lexical `..` passes `/tmp/link/../x` when the link points outside, and `resolvingSymlinksInPath()` strips `/private`. The all-or-nothing refusal is deliberate too: a caller never gets a half-done cleanup.
 - **The temp-only move never takes a path string.** `moveItem`, `rename(2)` or any path-based call resolves the parents again at move time, and a process that can write /tmp can swap one for a symlink between the check and the move (`scripts/temp-only-race.sh` reproduces it: the old path-string move trashed nearly every outside file). Keep the fd walk and renameatx_np, and never add a copy fallback for EXDEV. The same holds for the destination: opening the trash by path, or creating it with `createDirectory`, follows a link planted at `~/.Trash/my-trash` or the dated directory, and the allow rule then creates files wherever the link points.
 - **The integration suite never trashes into the real `~/.Trash`.** Every `./test` case that really moves a file runs through `toss_scratch` (a scratch home via `CFFIXED_USER_HOME`). The `--validate` cases for the real `$HOME` deny-list call `$TOSS` directly, because the redirect moves the home the deny-list sees.
-- **The rm wrapper lives in the recipe, not here.** `recipes/toss-bin/recipe.toml` ships `shell.functions.rm`; consuming machines get it through ralph.
+- **The rm wrapper lives in the recipe, not in the binary.** `recipes/toss-bin/recipe.toml` ships `shell.functions.rm`; consuming machines get it through ralph. Its item keys carry ralph state, so never rename them (`recipes/toss-bin/CLAUDE.md`).
 
 ## See also
 

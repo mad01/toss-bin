@@ -37,7 +37,7 @@ The deny-list lives in its own library target (`TossBinCore`) so safety
 validation is unit-testable without running the binary; a shell suite then
 exercises the same list end to end through `--validate`. Safe mode is an
 explicit flag rather than the default: the shell `rm` function (shipped by
-`recipes/toss-bin`) always passes `--safe-mode`. So the protection contract
+the ralph recipe in `recipes/toss-bin`) always passes `--safe-mode`. So the protection contract
 lives in the wrapper while direct `toss-bin` invocations keep full control.
 `--dry-run` and `--validate` exist so deny-list changes can be tested
 against live paths without moving anything.

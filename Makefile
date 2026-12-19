@@ -13,8 +13,8 @@ gen-operating-doc:
 build: gen-operating-doc
 	swift build --configuration=release
 
-# Installs to ~/.local/bin (not ~/code/bin like the Go tools) — the path the
-# shell rm wrapper has always resolved toss-bin from.
+# Installs to ~/.local/bin, the path the shell rm wrapper has always
+# resolved toss-bin from.
 install: build
 	mkdir -p $(PREFIX)
 	cp .build/release/$(BIN) $(DEST)
