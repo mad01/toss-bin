@@ -11,6 +11,7 @@ toss-bin is one Swift binary under the MIT license. Release builds target macOS 
 - [Configuration](https://raw.githubusercontent.com/mad01/toss-bin/main/config.md): the optional config file, the protected paths it adds and the `TOSS_BIN_CONFIG` override
 - [Architecture](https://raw.githubusercontent.com/mad01/toss-bin/main/architecture.md): how one delete runs, from flag parsing to the move into the trash
 - [Why](https://raw.githubusercontent.com/mad01/toss-bin/main/why.md): the problem with `rm` and the choices behind this tool
+- [Releasing](https://raw.githubusercontent.com/mad01/toss-bin/main/docs/releasing.md): how a release is cut, what it carries, how to verify a download, and the repo settings the workflows need
 - [Security](https://raw.githubusercontent.com/mad01/toss-bin/main/SECURITY.md): how to report a vulnerability
 - [Changelog](https://raw.githubusercontent.com/mad01/toss-bin/main/CHANGELOG.md): what changed in each release
 
