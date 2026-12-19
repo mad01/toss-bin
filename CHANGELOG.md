@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/mad01/toss-bin/compare/v1.5.1...v1.6.0) (2026-12-19)
+
+
+### Features
+
+* run toss-bin as a standalone repo ([#1](https://github.com/mad01/toss-bin/issues/1)) ([f520aed](https://github.com/mad01/toss-bin/commit/f520aed731abcf2be4a0449f64f6e65259bd87d5))
+
 ## [1.5.1](https://github.com/mad01/thismoon/compare/toss-bin/v1.5.0...toss-bin/v1.5.1) (2026-12-09)
 
 
