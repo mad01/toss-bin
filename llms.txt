@@ -2,7 +2,7 @@
 
 > A safe `rm` replacement for macOS. It moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deleting them. Its safe mode refuses system paths, the home directory and its standard folders, and its `--temp-only` mode lets a coding agent clean up scratch files without a permission prompt.
 
-toss-bin is one Swift binary under the BSD-3-Clause license. Release builds target macOS on Apple Silicon. It installs with `make install`, from a signed release tarball, or through its [ralph](https://github.com/mad01/ralph) recipe, which also defines the `rm` shell function. The binary prints its agent-facing docs with `toss-bin docs`.
+toss-bin is one Swift binary under the MIT license. Release builds target macOS on Apple Silicon. It installs with `make install`, from a signed release tarball, or through its [ralph](https://github.com/mad01/ralph) recipe, which also defines the `rm` shell function. The binary prints its agent-facing docs with `toss-bin docs`.
 
 ## Docs
 

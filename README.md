@@ -207,4 +207,4 @@ toss-bin --dry-run --safe-mode /tmp/testfile.txt
 
 ## License
 
-BSD 3-Clause, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
