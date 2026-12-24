@@ -44,7 +44,7 @@ Files land in `~/.Trash/my-trash/<YYYY-MM-DD>/`, so recovery is a Finder trip aw
 
 ### Safe mode
 
-`--safe-mode` runs every path through `PathSafety.validate()` before touching it. The deny-list blocks system roots (`/`, `/System`, `/usr`, ...), macOS metadata paths, and the home directory plus its standard folders (`~/Documents`, `~/Desktop`, ...). Files *inside* an exact-match entry still pass; a subtree entry blocks everything beneath it. `/usr/local` is exempt from the `/usr` tree block for Homebrew. The `rm` shell function always passes `--safe-mode`.
+`--safe-mode` runs every path through `PathSafety.validate()` before touching it. The deny-list blocks system roots (`/`, `/System`, `/usr`, ...), macOS metadata paths, and the home directory plus its standard folders (`~/Documents`, `~/Desktop`, ...), `~/.ssh`, `~/.config` and `~/code`. Files *inside* an exact-match entry still pass; a subtree entry blocks everything beneath it. `/usr/local` is exempt from the `/usr` tree block for Homebrew. The `rm` shell function always passes `--safe-mode`.
 
 `~/.config/toss-bin/config.yaml` (override with `$TOSS_BIN_CONFIG`) can add machine-local protected paths on top of the built-ins — see Configuration. Extend-only by construction: `PathSafety.ExtraProtections` is additive and nothing in the config can unblock a built-in entry.
 
@@ -58,6 +58,8 @@ The move then goes through `tossTempOnly()` and `TempOnlyMove`, not `toss()`. It
 
 - Unknown flags are silently ignored so the `rm` wrapper can pass normal `rm` flags through without errors.
 - `-h`/`-v` act as help/version only when they are the sole argument — `rm -v file` means verbose remove.
+- An empty path is a missing file: an error, or nothing with `-f`. `toss()` checks it before building a URL, because `URL(fileURLWithPath: "")` is the working directory.
+- `-d` without `-r` takes a directory only when it is empty.
 - `.` and `..` are refused, same as `rm`.
 - Symlinks are trashed as links: the link moves, the target is never touched. Safe mode validates a symlink by where the link lives, not what it points at.
 
@@ -73,7 +75,7 @@ protected_trees:        # the path and everything under it
   - ~/code/archive
 ```
 
-Entries take a leading `~`, trailing slashes are stripped, duplicates (including of built-ins) are harmless. Config-added trees get no `treeAllowList` exemptions — those carve-outs exist for built-in system trees only. A malformed config prints a warning to stderr and the run continues on built-ins alone, so a YAML typo never breaks `rm`. The config is read only when safe mode (including `--temp-only`) or `--validate` runs.
+Entries take a leading `~`, trailing slashes are stripped, duplicates (including of built-ins) are harmless. A parent of a config entry is blocked too. Config-added trees get no `treeAllowList` exemptions — those carve-outs exist for built-in system trees only. A malformed config prints a warning to stderr and the run continues on built-ins alone, so a YAML typo never breaks `rm`. The config is read only when safe mode (including `--temp-only`) or `--validate` runs.
 
 ## Build / install / test
 

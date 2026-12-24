@@ -72,6 +72,8 @@ Combined short flags work: `-rf` expands to `-r -f`. Unknown flags are silently 
 
 ### rm-compatible behavior
 
+- An empty path, such as an unset shell variable, counts as a missing file: an error, or nothing with `-f`. It never means the working directory.
+- `-d` takes a directory only when it is empty; one with contents needs `-r`.
 - `.` and `..` are refused, same as `rm`. Trashing them would move the shell's working directory out from under it.
 - Symlinks are trashed as links: the link itself moves to trash, the target is never touched. This includes broken symlinks, and a symlink to a directory needs no `-r`.
 - Safe-mode validates a symlink by where the link lives, not what it points at. A link in `~/code` pointing at `~/Documents` is trashable (only the link moves); the deny-listed paths that are themselves symlinks (`/var`, `/etc`, `/tmp`) stay blocked by their own path.
@@ -134,7 +136,7 @@ Exempt from tree block:
 `/usr/local` (Homebrew) is allowed even though `/usr` is blocked.
 
 Home directory paths (blocked on exact match):
-`~` (home itself), `~/.Trash`, `~/Library`, `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Pictures`, `~/Music`, `~/Movies`, `~/Applications`, `~/Public`
+`~` (home itself), `~/.Trash`, `~/Library`, `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Pictures`, `~/Music`, `~/Movies`, `~/Applications`, `~/Public`, `~/.ssh`, `~/.config`, `~/code`
 
 ## Configuration
 
@@ -146,6 +148,8 @@ protected_paths:        # exact match — the path itself is blocked, contents s
 protected_trees:        # the path and everything under it is blocked
   - ~/code/archive
 ```
+
+A folder that contains a config entry is blocked too, so an entry cannot leave with its parent folder.
 
 The config can only extend the deny-list, never shrink it: there is no way to unblock a built-in path from config. Entries accept a leading `~`, trailing slashes are ignored, and listing a path that is already built in is harmless. Additions apply whenever `--safe-mode`, `--temp-only` or `--validate` is active. No config key changes the `--temp-only` roots. A malformed config prints a warning and the run continues with the built-in list, so a YAML typo never breaks `rm`. Set `$TOSS_BIN_CONFIG` to read a different file.
 

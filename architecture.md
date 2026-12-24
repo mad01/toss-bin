@@ -60,10 +60,11 @@ created with mkdirat and opened with openat(O_NOFOLLOW | O_DIRECTORY). A
 symlink or non-directory at any of them refuses the run before the first
 move, so a planted link cannot pick where the entries land.
 
-For each path, `toss()` refuses `.` and `..`, runs `PathSafety.validate()`
+For each path, `toss()` treats an empty string as a missing file, refuses
+`.` and `..`, runs `PathSafety.validate()`
 when safe mode is on, and stats the path without following a final symlink.
 So broken symlinks count as existing and a link to a directory moves as a
-link. Directories require `-r` (or `-d`); `--dry-run` prints the would-be
+link. Directories require `-r` (or `-d` when empty); `--dry-run` prints the would-be
 destination and stops there. The dated trash directory is created on the
 first real move; name conflicts append `.1`, `.2`, ... before the
 extension (`TrashName`); the move itself is `FileManager.moveItem`. Any per-path error is
@@ -75,7 +76,7 @@ exact-match home-directory paths. Paths inside a protected directory pass;
 the protected path itself does not. When safe mode or `--validate` runs,
 `ConfigLoader` reads `~/.config/toss-bin/config.yaml` (if present) into an
 `ExtraProtections` value — additional exact and subtree entries checked
-alongside the built-ins. The extras are additive only, config-added trees
+alongside the built-ins; a parent of an extra entry is blocked too. The extras are additive only, config-added trees
 get no exemptions, and a malformed config warns to stderr and yields the
 empty extras so the built-in net stays intact.
 

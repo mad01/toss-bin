@@ -142,6 +142,17 @@ final class SafetyTests: XCTestCase {
 
     // MARK: - Allowed Paths
 
+    func testBlocksHomeWorkAndSettingsFoldersButNotTheirContents() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        for name in [".ssh", ".config", "code"] {
+            XCTAssertEqual(
+                PathSafety.validate(path: "\(home)/\(name)"),
+                .protectedHomePath(name)
+            )
+            XCTAssertNil(PathSafety.validate(path: "\(home)/\(name)/toss-bin-test-missing"))
+        }
+    }
+
     func testAllowsFileInsideProtectedDirectory() {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         XCTAssertNil(PathSafety.validate(path: "\(home)/Documents/somefile.txt"))

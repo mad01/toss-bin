@@ -56,6 +56,9 @@ public enum PathSafety {
         "Movies",
         "Applications",
         "Public",
+        ".ssh",       // Keys
+        ".config",    // Settings of most command line tools
+        "code",       // Source checkouts
     ]
 
     /// Machine-local additions to the deny-list, loaded from the config
@@ -79,6 +82,7 @@ public enum PathSafety {
         case emptyPath
         case protectedSystemPath(String)
         case protectedHomePath(String)
+        case containsProtectedPath(String)
         case pathContainsTraversal
         case homeDirectoryItself
 
@@ -90,6 +94,8 @@ public enum PathSafety {
                 return "Protected system path: \(path)"
             case .protectedHomePath(let path):
                 return "Protected home directory path: \(path)"
+            case .containsProtectedPath(let path):
+                return "Contains a protected path: \(path)"
             case .pathContainsTraversal:
                 return "Path contains directory traversal"
             case .homeDirectoryItself:
@@ -133,11 +139,11 @@ public enum PathSafety {
         path resolvedPath: String,
         extra: ExtraProtections
     ) -> ValidationError? {
-        if denyList.contains(resolvedPath) || extra.exactPaths.contains(resolvedPath) {
+        if denyList.contains(resolvedPath) {
             return .protectedSystemPath(resolvedPath)
         }
 
-        if treeDenyList.contains(resolvedPath) || extra.treePaths.contains(resolvedPath) {
+        if treeDenyList.contains(resolvedPath) {
             return .protectedSystemPath(resolvedPath)
         }
         for denied in treeDenyList {
@@ -151,15 +157,9 @@ public enum PathSafety {
             }
         }
 
-        // Config-added trees take no exemptions: the treeAllowList carve-outs
-        // exist for built-in system trees, not for paths a user chose to
-        // protect wholesale.
-        for denied in extra.treePaths {
-            if resolvedPath.hasPrefix(denied + "/") {
-                return .protectedSystemPath(denied)
-            }
+        if let error = validateExtra(path: resolvedPath, extra: extra) {
+            return error
         }
-
 
         // Get home directory
         let home = FileManager.default.homeDirectoryForCurrentUser.path
@@ -181,5 +181,27 @@ public enum PathSafety {
         }
 
         return nil
+    }
+
+    /// The config-added entries. Trees take no exemptions: the treeAllowList
+    /// carve-outs exist for built-in system trees, not for paths a user chose
+    /// to protect wholesale. A parent of an entry is blocked too, because the
+    /// entry would move to the trash along with it.
+    private static func validateExtra(
+        path resolvedPath: String,
+        extra: ExtraProtections
+    ) -> ValidationError? {
+        if extra.exactPaths.contains(resolvedPath) {
+            return .protectedSystemPath(resolvedPath)
+        }
+        if let tree = extra.treePaths.first(where: {
+            resolvedPath == $0 || resolvedPath.hasPrefix($0 + "/")
+        }) {
+            return .protectedSystemPath(tree)
+        }
+        return extra.exactPaths.union(extra.treePaths)
+            .filter { $0.hasPrefix(resolvedPath + "/") }
+            .min()
+            .map { .containsProtectedPath($0) }
     }
 }

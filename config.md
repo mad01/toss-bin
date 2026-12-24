@@ -24,6 +24,9 @@ never breaks `rm`.
 - `protected_trees` ([]string, default `[]`): subtree paths to add to the
   deny-list. Blocks the path and everything under it.
 
+A folder that contains an entry of either key is blocked as well, because
+trashing it would take the entry along.
+
 Entries accept a leading `~`, which expands to the home directory; trailing
 slashes are stripped; duplicates, including of built-in entries, are
 harmless. Config-added trees get none of the `treeAllowList` exemptions
