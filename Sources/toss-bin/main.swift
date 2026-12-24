@@ -36,6 +36,20 @@ func todayTrashDirectory(date: String = todayDate()) -> URL {
     }
 }
 
+/// Why a directory may not be trashed without -r; nil when -d is on and the
+/// directory is empty. One that cannot be read is refused, not assumed empty.
+func directoryRefusal(_ url: URL, removeDir: Bool) -> String? {
+    guard removeDir else {
+        return "is a directory; pass -r to trash a folder"
+    }
+    do {
+        let entries = try FileManager.default.contentsOfDirectory(atPath: url.path)
+        return entries.isEmpty ? nil : "Directory not empty; pass -r to trash a folder with contents"
+    } catch {
+        return "cannot check that the directory is empty: \(error.localizedDescription)"
+    }
+}
+
 /// Move files to ~/.Trash/my-trash/YYYY-MM-DD/
 func toss(_ paths: [String], safeMode: Bool, dryRun: Bool, recursive: Bool, force: Bool, removeDir: Bool, extra: PathSafety.ExtraProtections = .none) {
     // Revert sudo to use user's trash
@@ -48,6 +62,16 @@ func toss(_ paths: [String], safeMode: Bool, dryRun: Bool, recursive: Bool, forc
     var hasErrors = false
 
     for path in paths {
+        // URL(fileURLWithPath: "") is the working directory, so an unset
+        // shell variable would trash it. Treat "" as a missing file.
+        if path.isEmpty {
+            if !force {
+                print("toss-bin: empty path: No such file or directory", to: .standardError)
+                hasErrors = true
+            }
+            continue
+        }
+
         // rm refuses "." and ".." — trashing them would move the shell's
         // own working directory (or its parent) out from under it.
         let lastComponent = path.split(separator: "/").last.map(String.init) ?? path
@@ -81,8 +105,9 @@ func toss(_ paths: [String], safeMode: Bool, dryRun: Bool, recursive: Bool, forc
             continue
         }
 
-        if fileType == .typeDirectory && !recursive && !removeDir {
-            print("toss-bin: \(url.lastPathComponent): is a directory; pass -r to trash a folder", to: .standardError)
+        if fileType == .typeDirectory && !recursive,
+            let refusal = directoryRefusal(url, removeDir: removeDir) {
+            print("toss-bin: \(url.lastPathComponent): \(refusal)", to: .standardError)
             hasErrors = true
             continue
         }
@@ -329,7 +354,7 @@ func printUsage() {
     print("")
     print("Options:")
     print("  -r, -R, --recursive  Allow trashing directories (recursively); --temp-only takes them without it")
-    print("  -d                   Allow trashing directories")
+    print("  -d                   Allow trashing empty directories")
     print("  -f                   Ignore nonexistent files (no error)")
     print("  --safe-mode          Block trashing protected system paths")
     print("  --temp-only          Refuse the whole run unless every path sits inside")

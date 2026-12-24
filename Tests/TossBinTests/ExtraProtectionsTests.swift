@@ -35,6 +35,31 @@ final class ExtraProtectionsTests: XCTestCase {
         XCTAssertNil(PathSafety.validate(path: "/Volumes/mediastore", extra: extra))
     }
 
+    func testParentsOfExtraPathsAreBlocked() {
+        let nested = PathSafety.ExtraProtections(
+            exactPaths: ["/Volumes/disk/a/exact"],
+            treePaths: ["/Volumes/disk/b/tree"]
+        )
+        XCTAssertEqual(
+            PathSafety.validate(path: "/Volumes/disk/a", extra: nested),
+            .containsProtectedPath("/Volumes/disk/a/exact")
+        )
+        XCTAssertEqual(
+            PathSafety.validate(path: "/Volumes/disk/b", extra: nested),
+            .containsProtectedPath("/Volumes/disk/b/tree")
+        )
+        XCTAssertNotNil(PathSafety.validate(path: "/Volumes/disk", extra: nested))
+    }
+
+    func testNeighborsOfExtraPathsStayAllowed() {
+        let nested = PathSafety.ExtraProtections(
+            exactPaths: ["/Volumes/disk/a/exact"],
+            treePaths: []
+        )
+        XCTAssertNil(PathSafety.validate(path: "/Volumes/disk/a/other", extra: nested))
+        XCTAssertNil(PathSafety.validate(path: "/Volumes/disk/a/ex", extra: nested))
+    }
+
     func testBuiltInsStayBlockedWithExtras() {
         XCTAssertNotNil(PathSafety.validate(path: "/System", extra: extra))
         XCTAssertNotNil(PathSafety.validate(path: "/tmp", extra: extra))

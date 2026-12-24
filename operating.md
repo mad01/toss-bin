@@ -49,7 +49,8 @@ it can unblock a built-in entry. It is read only when --safe-mode,
 rules block system roots and the home directory plus its standard
 folders. Most entries block the directory itself while files inside
 still pass, but trees like /System, /usr, and /private are blocked
-wholesale, with /usr/local exempt for Homebrew. `toss-bin --validate
+wholesale, with /usr/local exempt for Homebrew. "Contains a protected
+path" means the folder holds an entry from the config file. `toss-bin --validate
 <path>` prints the decision without touching anything.
 
 "REFUSED: <path>: --temp-only: ...": the path resolves outside the temp
@@ -80,6 +81,8 @@ reinstall from source with `make install`, which does both.
 
 "is a directory; pass -r to trash a folder": outside --temp-only,
 directories need -r, or -d when empty, same as rm.
+"Directory not empty": -d takes only empty directories; pass -r.
+"empty path": the argument was "", often an unset shell variable.
 "No such file or directory": the path does not exist; -f suppresses the
 error like rm -f.
 
