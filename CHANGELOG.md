@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/mad01/toss-bin/compare/v1.6.0...v1.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* close four gaps in the path checks ([#5](https://github.com/mad01/toss-bin/issues/5)) ([43b36a5](https://github.com/mad01/toss-bin/commit/43b36a580dafe697dea6715c449b682ff5952908))
+
 ## [1.6.0](https://github.com/mad01/toss-bin/compare/v1.5.1...v1.6.0) (2026-12-19)
 
 
