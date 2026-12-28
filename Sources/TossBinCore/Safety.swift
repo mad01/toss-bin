@@ -64,7 +64,7 @@ public enum PathSafety {
     /// Machine-local additions to the deny-list, loaded from the config
     /// file. Extend-only by construction: extras add protected paths and
     /// can never unblock a built-in entry.
-    public struct ExtraProtections: Equatable {
+    public struct ExtraProtections: Equatable, Sendable {
         public static let none = ExtraProtections(exactPaths: [], treePaths: [])
 
         /// Additional exact-match protected paths.

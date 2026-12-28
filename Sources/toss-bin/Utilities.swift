@@ -7,9 +7,9 @@ extension FileHandle: @retroactive TextOutputStream {
 }
 
 enum CLI {
-    static var standardInput = FileHandle.standardInput
-    static var standardOutput = FileHandle.standardOutput
-    static var standardError = FileHandle.standardError
+    static let standardInput = FileHandle.standardInput
+    static let standardOutput = FileHandle.standardOutput
+    static let standardError = FileHandle.standardError
 
     static let arguments = Array(CommandLine.arguments.dropFirst(1))
 
@@ -50,6 +50,7 @@ func print(
     case .standardOutput:
         print(items, separator: separator, terminator: terminator)
     case .standardError:
-        print(items, separator: separator, terminator: terminator, to: &CLI.standardError)
+        var stream = CLI.standardError
+        print(items, separator: separator, terminator: terminator, to: &stream)
     }
 }
