@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/mad01/toss-bin/compare/v1.6.1...v1.6.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/jpsim/yams ([#10](https://github.com/mad01/toss-bin/issues/10)) ([a9a9532](https://github.com/mad01/toss-bin/commit/a9a953239669b35d11fcb66e611ece4025f540ab))
+
 ## [1.6.1](https://github.com/mad01/toss-bin/compare/v1.6.0...v1.6.1) (2026-12-24)
 
 
