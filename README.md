@@ -18,6 +18,16 @@ Builds a release binary (`swift build --configuration=release`) and installs it 
 
 Requires macOS 10.15 or later and a Swift toolchain on `$PATH`.
 
+### With mise
+
+[mise](https://mise.jdx.dev) installs the released binary, macOS arm64 only:
+
+```sh
+mise use -g github:mad01/toss-bin
+```
+
+mise installs the binary and nothing else. The `rm` shell function comes from the recipe below; without it, call `toss-bin` by name.
+
 ### With ralph
 
 Machines managed by [ralph](https://github.com/mad01/ralph) get toss-bin from this repo as a recipe source:
