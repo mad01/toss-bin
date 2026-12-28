@@ -87,8 +87,9 @@ The workflows depend on this repo configuration:
 - GitHub Actions allow only GitHub-owned actions, verified creators,
   `googleapis/release-please-action` and `sigstore/cosign-installer`, each
   pinned to a full commit SHA.
-- Dependabot security updates on: `.github/dependabot.yml` turns version
-  updates off, so security updates are the only pull requests it opens.
+- Dependabot security updates on. `.github/dependabot.yml` adds weekly version
+  updates, one grouped pull request per ecosystem, at least three days after a
+  release.
 - Private vulnerability reporting on: `SECURITY.md` sends reports there.
 
 To set up the App (again, if it is ever lost):
