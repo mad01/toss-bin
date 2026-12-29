@@ -291,6 +291,39 @@ else
 fi
 
 echo ""
+echo "--- doctor: sole argument runs the checks unless an entry named doctor exists ---"
+
+DOCTOR_DIR=$(mktemp -d "$TRASH_HOME/doctor.XXXXXX")
+
+DOCTOR_OUT=$(cd "$DOCTOR_DIR" && toss_scratch doctor)
+DOCTOR_EXIT=$?
+if [ $DOCTOR_EXIT -eq 0 ] && grep -q "^all checks passed" <<<"$DOCTOR_OUT"; then
+    echo "PASS: sole doctor runs the checks"
+else
+    echo "FAIL: sole doctor should pass (exit=$DOCTOR_EXIT, output=$DOCTOR_OUT)"
+    FAILED=1
+fi
+
+printf 'protected_paths: [unclosed' > "$DOCTOR_DIR/bad.yaml"
+DOCTOR_OUT=$(cd "$DOCTOR_DIR" && TOSS_BIN_CONFIG="$DOCTOR_DIR/bad.yaml" toss_scratch doctor 2>&1)
+DOCTOR_EXIT=$?
+if [ $DOCTOR_EXIT -eq 1 ] && grep -q "^FAIL config: " <<<"$DOCTOR_OUT"; then
+    echo "PASS: doctor exits 1 on a config that does not parse"
+else
+    echo "FAIL: doctor should fail on a broken config (exit=$DOCTOR_EXIT, output=$DOCTOR_OUT)"
+    FAILED=1
+fi
+
+touch "$DOCTOR_DIR/doctor"
+DOCTOR_OUT=$(cd "$DOCTOR_DIR" && toss_scratch doctor 2>/dev/null)
+if [ ! -e "$DOCTOR_DIR/doctor" ] && ! grep -q "^ok " <<<"$DOCTOR_OUT"; then
+    echo "PASS: file named doctor is trashed, no checks run"
+else
+    echo "FAIL: file named doctor should be trashed instead of running the checks"
+    FAILED=1
+fi
+
+echo ""
 echo "--- --validate with no paths shows usage ---"
 
 VALIDATE_OUTPUT=$($TOSS --validate 2>&1)

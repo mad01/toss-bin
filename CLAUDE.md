@@ -15,9 +15,11 @@ Swift CLI that moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deletin
       Config.swift      TossConfig + ConfigLoader — machine-local deny-list additions (YAML via Yams)
       TempOnly.swift    TempOnly: the fixed temp roots and the --temp-only containment check
       TempOnlyMove.swift  TempOnlyMove: the --temp-only move by file descriptor; TrashName
+      Doctor.swift      Doctor: the read-only checks behind `toss-bin doctor`
       OperatingDoc.generated.swift  Codegenned from operating.md — never edit by hand
   Tests/TossBinTests/
     SafetyTests.swift   XCTest suite for PathSafety
+    DoctorTests.swift   XCTest suite for Doctor (scratch homes and configs)
     TempOnlyTests.swift XCTest suite for TempOnly (fresh scratch dirs only)
     TempOnlyMoveTests.swift  XCTest suite for TempOnlyMove (fresh scratch dirs, scratch trash)
   operating.md          Agent-facing runtime doc, embedded via codegen (`toss-bin docs`)
@@ -75,7 +77,7 @@ protected_trees:        # the path and everything under it
   - ~/code/archive
 ```
 
-Entries take a leading `~`, trailing slashes are stripped, duplicates (including of built-ins) are harmless. A parent of a config entry is blocked too. Config-added trees get no `treeAllowList` exemptions — those carve-outs exist for built-in system trees only. A malformed config prints a warning to stderr and the run continues on built-ins alone, so a YAML typo never breaks `rm`. The config is read only when safe mode (including `--temp-only`) or `--validate` runs.
+Entries take a leading `~`, trailing slashes are stripped, duplicates (including of built-ins) are harmless. A parent of a config entry is blocked too. Config-added trees get no `treeAllowList` exemptions: those carve-outs exist for built-in system trees only. A malformed config prints a warning to stderr and the run continues on built-ins alone, so a YAML typo never breaks `rm`. The config is read only when safe mode (including `--temp-only`), `--validate` or `doctor` runs.
 
 ## Build / install / test
 
@@ -104,6 +106,7 @@ Single command: `toss-bin [flags] <path> [...]`
 | `--help`, `-h` | Usage (`-h` only as the sole argument) |
 | `--version`, `-v` | Version (`-v` only as the sole argument) |
 | `docs` | Print the embedded operating doc (only as the sole argument, so a file named `docs` stays trashable) |
+| `doctor` | Check the config, the protected paths and the trash; read-only, exit 1 on a failure (only as the sole argument, like `docs`) |
 
 ## Gotchas
 

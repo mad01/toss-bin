@@ -45,6 +45,15 @@ it can unblock a built-in entry. It is read only when --safe-mode,
 
 ## failure modes
 
+`toss-bin doctor` checks for the causes below that sit on this machine: a
+config file that does not parse, a config entry that protects nothing (a
+relative path, or one behind a symlinked folder), and a trash directory
+that is a symlink or cannot be written. It only reads, creates nothing,
+and exits 1 when a check fails. A missing config file, or a trash
+directory that does not exist yet, is fine. It counts only as the sole
+argument, and a file named `doctor` in the working directory is trashed
+instead, the same as for `docs`.
+
 "BLOCKED: Protected system path": safe mode refused the path. Built-in
 rules block system roots and the home directory plus its standard
 folders. Most entries block the directory itself while files inside
@@ -102,8 +111,8 @@ expected release. A stale copy earlier on PATH shadows the installed one.
 
 ## first moves
 
-1. `toss-bin --version` confirms the binary runs at all; codesign
-   failures show up here first
+1. `toss-bin doctor` checks the config, the protected paths and the trash;
+   codesign failures show up here first
 2. `toss-bin --validate <path>` shows whether safe mode would block a path
 3. `toss-bin --safe-mode --dry-run <path>` previews a real run end to end;
    `toss-bin --temp-only --validate <path>` checks the temp-only rule

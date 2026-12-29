@@ -19,7 +19,8 @@ Sources/TossBinCore/    library target
   Config.swift          TossConfig + ConfigLoader — YAML config (Yams), path normalization
   TempOnly.swift        TempOnly: fixed temp roots, --temp-only containment check
   TempOnlyMove.swift    TempOnlyMove: the --temp-only move by file descriptor; TrashName
-Tests/TossBinTests/     XCTest suites over PathSafety, TempOnly and TempOnlyMove
+  Doctor.swift          Doctor: the read-only checks behind `toss-bin doctor`
+Tests/TossBinTests/     XCTest suites over PathSafety, TempOnly, TempOnlyMove and Doctor
 test                    shell suite: fresh build, --validate over the deny-list
 scripts/temp-only-race.sh  races a --temp-only run against a parent swap
 ```
@@ -92,7 +93,9 @@ and no state directory.
 
 A single CLI command: `toss-bin [flags] <path> [...]` with `--safe-mode`,
 `--temp-only`, `--dry-run`, `--validate`, `-r`/`-R`/`--recursive`, `-d`, `-f`, and
-help/version. The consuming shell interface is the `rm` function shipped by
+help/version. The words `docs` and `doctor` are commands only as the sole
+argument, and only when no entry with that name sits in the working
+directory. The consuming shell interface is the `rm` function shipped by
 the ralph recipe in `recipes/toss-bin`: it routes to `toss-bin --safe-mode "$@"` when the
 binary is on `PATH` and falls back to real `rm` otherwise. The version
 string is the `VERSION` constant in `main.swift`, managed by
