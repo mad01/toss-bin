@@ -80,6 +80,15 @@ toss-bin [flags] <path> [...]
 
 Combined short flags work: `-rf` expands to `-r -f`. Unknown flags are silently ignored so the `rm` function passes through normal `rm` flags without errors. That includes `-h` and `-v` when mixed with paths: `rm -v file` means verbose remove, so the short forms only act as help/version on their own.
 
+### Commands
+
+| Command | Description |
+|---|---|
+| `toss-bin docs` | Print the operating doc: how it runs, its failure messages, first moves |
+| `toss-bin doctor` | Check the config, the protected paths and the trash. It only reads, and exits 1 when a check fails |
+
+Each word counts only as the sole argument. When the working directory holds a file with that name, the file is trashed instead.
+
 ### rm-compatible behavior
 
 - An empty path, such as an unset shell variable, counts as a missing file: an error, or nothing with `-f`. It never means the working directory.

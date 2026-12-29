@@ -5,8 +5,8 @@
 `~/.config/toss-bin/config.yaml`, YAML, optional. toss-bin runs on its
 built-in deny-list alone when the file is absent; the file only adds to
 that list, it can never unblock a built-in entry. It is read only when
-`--safe-mode`, `--temp-only` or `--validate` runs. `$TOSS_BIN_CONFIG`
-overrides the path.
+`--safe-mode`, `--temp-only`, `--validate` or `doctor` runs.
+`$TOSS_BIN_CONFIG` overrides the path.
 
 No key changes the `--temp-only` roots (`/tmp`, `/var/tmp`, `~/.tmp`,
 `~/code/tmp`).
@@ -15,7 +15,8 @@ rests on the binary, and this file is something an agent could edit.
 
 A malformed file logs a warning to stderr (`toss-bin: warning: ignoring
 <path>: <error>`) and the run continues on built-ins alone, so a YAML typo
-never breaks `rm`.
+never breaks `rm`. `toss-bin doctor` exits 1 on such a file, and on an entry
+that protects nothing: a relative path, or one behind a symlinked folder.
 
 ## Keys
 

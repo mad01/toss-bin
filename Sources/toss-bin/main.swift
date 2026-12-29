@@ -364,11 +364,56 @@ func printUsage() {
     print("")
     print("Subcommands (sole argument only):")
     print("  docs                 Print the embedded operating doc (runtime debugging guide)")
+    print("  doctor               Check the config, the protected paths and the trash (read-only)")
     print("")
-    print("-h, -v, and docs act as help/version/docs only when they are the sole")
-    print("argument; mixed with paths they are treated as ordinary rm arguments.")
-    print("A file or directory named docs in the working directory takes priority:")
-    print("sole `docs` then trashes it instead of printing the doc.")
+    print("-h, -v, docs and doctor count only when they are the sole argument; mixed")
+    print("with paths they are treated as ordinary rm arguments.")
+    print("A file or directory named docs or doctor in the working directory takes")
+    print("priority: the word alone then trashes it instead of running the command.")
+}
+
+/// The words that are a command and not a path.
+enum Subcommand: String {
+    case docs
+    case doctor
+}
+
+/// The subcommand this run asks for: the word is the sole argument AND no
+/// entry with that name exists in the working directory. Unlike -h/-v, these
+/// are plausible filenames, and running the command while leaving the file in
+/// place would be a silent no-op for a caller trying to trash it. The stat
+/// deliberately does not follow symlinks, matching how toss() decides
+/// existence. (The rm alias always adds --safe-mode and never matches the
+/// sole-argument form anyway.)
+func requestedSubcommand() -> Subcommand? {
+    guard CLI.arguments.count == 1,
+        let subcommand = Subcommand(rawValue: CLI.arguments[0]),
+        (try? FileManager.default.attributesOfItem(atPath: subcommand.rawValue)) == nil
+    else {
+        return nil
+    }
+    return subcommand
+}
+
+/// Print one line per check and return the exit code: 1 when a check failed.
+func runDoctor() -> Int32 {
+    // As in toss(): under sudo the trash is the user's.
+    CLI.revertSudo()
+    let checks = Doctor.run(
+        configPath: ConfigLoader.configPath,
+        home: FileManager.default.homeDirectoryForCurrentUser.path,
+        date: todayDate()
+    )
+    for check in checks {
+        print(check.line)
+    }
+    let failed = checks.filter(\.failed).count
+    guard failed == 0 else {
+        print("toss-bin: doctor: \(failed) of \(checks.count) checks failed", to: .standardError)
+        return 1
+    }
+    print("all checks passed; for semantics and gotchas run 'toss-bin docs'")
+    return 0
 }
 
 // Main
@@ -379,17 +424,14 @@ guard !CLI.arguments.isEmpty else {
 
 let parsed = parseArguments(CLI.arguments)
 
-// `docs` only counts as a subcommand when it is the sole argument AND no
-// entry named "docs" exists in the working directory — unlike -h/-v, "docs"
-// is a plausible filename, and printing the doc while leaving the file in
-// place would be a silent no-op for a caller trying to trash it. The stat
-// deliberately does not follow symlinks, matching how toss() decides
-// existence. (The rm alias always adds --safe-mode and never matches the
-// sole-argument form anyway.)
-if CLI.arguments == ["docs"],
-    (try? FileManager.default.attributesOfItem(atPath: "docs")) == nil {
+switch requestedSubcommand() {
+case .docs:
     print(operatingDoc)
     exit(0)
+case .doctor:
+    exit(runDoctor())
+case nil:
+    break
 }
 
 // Short -h/-v only count when they are the sole argument, so the rm alias
