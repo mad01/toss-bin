@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/mad01/toss-bin/compare/v1.6.2...v2.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* building needs Xcode 27 (Swift 6.4) and the binary needs macOS 12 or later.
+
+### Features
+
+* require Swift 6.4, Xcode 27 and macOS 12 ([#13](https://github.com/mad01/toss-bin/issues/13)) ([4f7736a](https://github.com/mad01/toss-bin/commit/4f7736a8cf5ddc5f6b39b2b83cd3e2afd9a23413))
+
 ## [1.6.2](https://github.com/mad01/toss-bin/compare/v1.6.1...v1.6.2) (2026-12-28)
 
 
