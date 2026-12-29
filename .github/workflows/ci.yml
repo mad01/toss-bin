@@ -20,7 +20,13 @@ jobs:
     name: swift
     # toss-bin targets macOS APIs; build and test on the platform it ships to
     # instead of standing up Swift on Linux.
-    runs-on: macos-15
+    # xcode-27 is the one hosted image with Swift 6.4, which Package.swift
+    # needs; the macos-15 and macos-26 images stop at Xcode 26. The Xcode is
+    # pinned so a new image default cannot change the compiler. Keep the label
+    # and DEVELOPER_DIR equal to the artifacts job in release.yml.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -23,7 +23,7 @@ Swift CLI that moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deletin
   operating.md          Agent-facing runtime doc, embedded via codegen (`toss-bin docs`)
   scripts/gen-operating-doc.sh  operating.md -> OperatingDoc.generated.swift
   scripts/temp-only-race.sh     races a --temp-only run against a parent swap (run by ./test; skips, not fails, when no swap lands mid-run)
-  Package.swift         swift-tools-version 6.1, macOS 10.15+
+  Package.swift         swift-tools-version 6.4, macOS 12+
   Makefile              build / test / test-integration / install / gen-operating-doc
   test                  Shell suite: builds a fresh binary, exercises --validate paths
   recipes/toss-bin/     ralph recipe: build/install plus the rm shell function

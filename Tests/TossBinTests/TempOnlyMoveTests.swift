@@ -22,7 +22,7 @@ final class TempOnlyMoveTests: XCTestCase {
             mkdtemp(buffer.baseAddress!)
         }
         XCTAssertNotNil(created, "mkdtemp under /tmp failed")
-        inside = String(cString: template)
+        inside = String(decoding: template.dropLast().map(UInt8.init(bitPattern:)), as: UTF8.self)
 
         outside = fileManager.temporaryDirectory
             .appendingPathComponent("toss-bin-temp-only-move-tests-\(UUID().uuidString)").path

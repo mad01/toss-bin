@@ -1,10 +1,10 @@
-// swift-tools-version:6.1
+// swift-tools-version: 6.4
 import PackageDescription
 
 let package = Package(
     name: "toss-bin",
     platforms: [
-        .macOS(.v10_15)
+        .macOS(.v12)
     ],
     products: [
         .executable(
