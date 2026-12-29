@@ -16,7 +16,7 @@ make install
 
 Builds a release binary (`swift build --configuration=release`) and installs it to `~/.local/bin/toss-bin`. Make sure `~/.local/bin` is in your `PATH`.
 
-Requires macOS 10.15 or later and a Swift 6.1 or later toolchain on `$PATH` (Xcode 16.3 or later).
+Requires macOS 12 or later. Building needs a Swift 6.4 or later toolchain on `$PATH` (Xcode 27 or later).
 
 ### With mise
 
@@ -184,7 +184,7 @@ Key files:
 | `Tests/TossBinTests/SafetyTests.swift` | XCTest suite for `PathSafety`. |
 | `Tests/TossBinTests/TempOnlyTests.swift` | XCTest suite for `TempOnly`, run in fresh scratch directories. |
 | `Tests/TossBinTests/TempOnlyMoveTests.swift` | XCTest suite for `TempOnlyMove`, with a scratch home and its trash. |
-| `Package.swift` | swift-tools-version 6.1, macOS 10.15+. |
+| `Package.swift` | swift-tools-version 6.4, macOS 12+. |
 | `test` | Shell test suite that runs `--validate` against known-blocked and known-allowed paths. |
 | `scripts/temp-only-race.sh` | Races a `--temp-only` run against a parent directory swapped for a symlink; `test` runs it, and a run where no swap lands mid-run is a skip, not a failure. |
 | `recipes/toss-bin/recipe.toml` | The ralph recipe: build and install, plus the `rm` shell function. |

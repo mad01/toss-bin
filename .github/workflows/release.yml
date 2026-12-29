@@ -89,12 +89,15 @@ jobs:
     # the cascade; a failed release-please run sets no release_created.
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true') }}
     # darwin/arm64 only: toss-bin is macOS-only and builds natively on the
-    # target platform with the runner's Swift toolchain.
-    runs-on: macos-15
+    # target platform with the runner's Swift toolchain. The label and the
+    # pinned Xcode (Swift 6.4) match the swift job in ci.yml, so a release is
+    # built with the compiler CI tested.
+    runs-on: xcode-27
     permissions:
       contents: write # upload assets to the GitHub Release
       id-token: write # cosign keyless signing via GitHub OIDC
     env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
     steps:
       - name: Check the tag names a release
