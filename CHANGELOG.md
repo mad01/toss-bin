@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/mad01/toss-bin/compare/v2.0.0...v2.1.0) (2026-12-29)
+
+
+### Features
+
+* add toss-bin doctor ([#15](https://github.com/mad01/toss-bin/issues/15)) ([2630ddd](https://github.com/mad01/toss-bin/commit/2630ddd8e440c64e734cc4c0b350de906b6183ad))
+
 ## [2.0.0](https://github.com/mad01/toss-bin/compare/v1.6.2...v2.0.0) (2026-12-29)
 
 
