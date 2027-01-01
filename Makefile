@@ -2,7 +2,7 @@ BIN      ?= toss-bin
 PREFIX   ?= $(HOME)/.local/bin
 DEST     := $(PREFIX)/$(BIN)
 
-.PHONY: build install resign clean test test-integration gen-operating-doc
+.PHONY: build install resign clean test test-integration gen-operating-doc check
 
 # Regenerate the embedded operating doc before every compile so the
 # constant can never lag operating.md. The generated file is committed;
@@ -38,3 +38,6 @@ test-integration:
 
 clean:
 	swift package clean
+
+# The gate: a change is done when this passes after the last edit.
+check: build test
