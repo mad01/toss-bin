@@ -2,7 +2,7 @@ BIN      ?= toss-bin
 PREFIX   ?= $(HOME)/.local/bin
 DEST     := $(PREFIX)/$(BIN)
 
-.PHONY: build install resign clean test test-integration gen-operating-doc check
+.PHONY: build install resign clean test test-integration gen-operating-doc llms check
 
 # Regenerate the embedded operating doc before every compile so the
 # constant can never lag operating.md. The generated file is committed;
@@ -39,5 +39,10 @@ test-integration:
 clean:
 	swift package clean
 
+# The docs index covers what it must and links to files that exist. CI runs
+# the same target.
+llms:
+	./.github/scripts/llms-check.sh
+
 # The gate: a change is done when this passes after the last edit.
-check: build test
+check: build test llms

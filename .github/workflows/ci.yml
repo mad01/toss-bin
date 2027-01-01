@@ -53,16 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: llms.txt covers every root doc and recipe doc
-        run: |
-          fail=0
-          for f in *.md docs/*.md recipes/*/CLAUDE.md; do
-            [ -L "$f" ] && continue
-            grep -qF "/main/${f})" llms.txt || { echo "::error file=llms.txt::${f} has no line in llms.txt"; fail=1; }
-          done
-          while IFS= read -r p; do
-            [ -e "$p" ] || { echo "::error file=llms.txt::llms.txt links to ${p}, which does not exist"; fail=1; }
-          done < <(grep -o '/main/[^)]*' llms.txt | sed 's|^/main/||')
-          exit "$fail"
+        run: make llms
 
   # One conclusion to wait on before a merge, and the one check the main
   # ruleset requires. A skipped job passes; a failed or cancelled one fails it.

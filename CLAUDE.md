@@ -32,7 +32,7 @@ Swift CLI that moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deletin
   .github/workflows/    ci.yml (make test, generated-file check, make build, llms.txt check, ci-ok) and release.yml
 ```
 
-CI builds and tests on a macOS runner through the Makefile (`.github/workflows/ci.yml`). The one required check on pull requests to main is `ci-ok`; wait on its conclusion, not the full check list. CI runs `make test` only: the shell suite (`make test-integration`) stays a local gate.
+CI builds and tests on a macOS runner through the Makefile (`.github/workflows/ci.yml`). The one required check on pull requests to main is `ci-ok`; wait on its conclusion, not the full check list. Of the two test suites CI runs only `make test`: the shell suite (`make test-integration`) stays a local gate.
 
 ## Releases
 
@@ -82,10 +82,11 @@ Entries take a leading `~`, trailing slashes are stripped, duplicates (including
 ## Build / install / test
 
 ```bash
-make check              # build and test: the gate
+make check              # build, test and llms: the gate
 make build              # swift build --configuration=release
 make test               # swift test (XCTest suite for TossBinCore)
 make test-integration   # ./test — shell suite over --validate paths
+make llms               # check that llms.txt covers the docs and its links resolve
 make install            # install to ~/.local/bin/toss-bin + codesign resign
 ```
 
