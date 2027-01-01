@@ -82,11 +82,14 @@ Entries take a leading `~`, trailing slashes are stripped, duplicates (including
 ## Build / install / test
 
 ```bash
+make check              # build and test: the gate
 make build              # swift build --configuration=release
 make test               # swift test (XCTest suite for TossBinCore)
 make test-integration   # ./test — shell suite over --validate paths
 make install            # install to ~/.local/bin/toss-bin + codesign resign
 ```
+
+A change is done when `make check` passes after the last edit. Report its last lines and its exit code.
 
 Installs to `~/.local/bin/`: that is the path the shell `rm` wrapper has always resolved `toss-bin` from.
 
