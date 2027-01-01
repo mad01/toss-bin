@@ -205,6 +205,7 @@ Key files:
 ```sh
 make test               # XCTest unit suite
 make test-integration   # shell suite (./test)
+make llms               # llms.txt check
 ```
 
 Change-and-see loop:
