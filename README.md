@@ -1,6 +1,6 @@
 # toss-bin
 
-![toss-bin: a safe rm for macOS, files go to the trash. A pixel art trash can lifts its lid and catches a file.](docs/banner.png)
+![toss-bin: a safe rm for macOS, files go to the trash. A hand-drawn style trash can lifts its lid and catches a file.](docs/banner.png)
 
 A safe `rm` replacement for macOS that moves files to `~/.Trash/my-trash/YYYY-MM-DD/` instead of deleting them.
 
